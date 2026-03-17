@@ -15,6 +15,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@notionhq/client": "^5.13.0",
     "app-store-scraper": "^0.18.0",
     "axios": "^1.13.6",
     "dotenv": "^17.3.1",
