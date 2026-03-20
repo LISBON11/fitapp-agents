@@ -5,9 +5,11 @@
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/index.ts",
+    "start": "node dist/src/index.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "jest",
+    "smoke-test": "ts-node scripts/smoke-test.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],
@@ -15,16 +17,20 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@linear/sdk": "^77.0.0",
     "@notionhq/client": "^5.13.0",
     "app-store-scraper": "^0.18.0",
     "axios": "^1.13.6",
+    "cheerio": "^1.2.0",
     "dotenv": "^17.3.1",
+    "node-cron": "^4.2.1",
     "openai": "^6.31.0",
     "pino": "^10.3.1"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
     "@types/node": "^25.5.0",
+    "@types/node-cron": "^3.0.11",
     "@types/pino": "^7.0.4",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "@typescript-eslint/parser": "^8.57.1",
