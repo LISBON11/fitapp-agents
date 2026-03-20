@@ -59,7 +59,10 @@ export class Scheduler {
     this.logger.info(`Manually triggering agent ${agentRole} with task: ${task}`);
     try {
       const result = await agent.run({ task });
-      this.logger.info({ success: result.success }, `Agent ${agentRole} finished manually triggered task`);
+      this.logger.info(
+        { success: result.success },
+        `Agent ${agentRole} finished manually triggered task`,
+      );
       return result;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

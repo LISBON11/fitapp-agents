@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 import { createLogger } from './logger.js';
-import { ToolDefinition, ToolCall, ToolResult } from '../types/tools.js';
+import { ToolDefinition, ToolCall } from '../types/tools.js';
 
 const logger = createLogger({ name: 'llm-client' });
 
@@ -37,14 +37,9 @@ export class LLMClient {
     maxIterations?: number;
     toolExecutor?: (toolCall: ToolCall) => Promise<string>;
   }): Promise<string> {
-    const {
-      messages,
-      tools,
-      maxIterations = MAX_ITERATIONS,
-      toolExecutor,
-    } = params;
+    const { messages, tools, maxIterations = MAX_ITERATIONS, toolExecutor } = params;
 
-    let currentMessages = [...messages];
+    const currentMessages = [...messages];
     let iterations = 0;
 
     while (iterations < maxIterations) {
@@ -75,7 +70,7 @@ export class LLMClient {
           }
 
           logger.debug({ toolCall }, 'Executing tool');
-          
+
           try {
             const result = await toolExecutor({
               id: toolCall.id,
@@ -120,7 +115,7 @@ export class LLMClient {
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
         logger.debug({ attempt, messagesCount: messages.length }, 'Calling OpenAI API');
-        
+
         return await this.client.chat.completions.create({
           model: 'gpt-4-turbo-preview', // Или другая модель по умолчанию
           messages,
@@ -138,7 +133,7 @@ export class LLMClient {
         if (attempt === maxRetries) {
           throw error;
         }
-        
+
         logger.warn({ error, attempt }, 'OpenAI API call failed, retrying...');
         await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
       }

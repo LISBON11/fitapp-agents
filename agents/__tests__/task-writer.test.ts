@@ -85,10 +85,12 @@ describe('TaskWriter', () => {
     const result = await taskWriter.run({ task: 'Create tasks' });
 
     expect(mockNotionTool.listPosts).toHaveBeenCalledWith({ type: 'backlog', status: 'approved' });
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: taskWriter,
-      task: expect.stringContaining('Create a Linear task'),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: taskWriter,
+        task: expect.stringContaining('Create a Linear task'),
+      }),
+    );
     expect(mockLinearTool.createIssue).toHaveBeenCalledWith({
       issue: {
         title: 'Implement Feature X',

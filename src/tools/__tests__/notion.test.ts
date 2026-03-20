@@ -1,18 +1,16 @@
 import { NotionTool } from '../notion.js';
 import { Client } from '@notionhq/client';
-import { mock, MockProxy } from 'jest-mock-extended';
-import { BoardPost, PostStatus, PostType } from '../../types/board.js';
+import { PostStatus, PostType } from '../../types/board.js';
 import { AgentRole } from '../../types/agents.js';
 
 jest.mock('@notionhq/client');
 
 describe('NotionTool', () => {
   let tool: NotionTool;
-  let clientMock: MockProxy<Client>;
-  let pagesMock: any;
-  let commentsMock: any;
-  let blocksMock: any;
-  let databasesMock: any;
+  let pagesMock: Record<string, jest.Mock>;
+  let commentsMock: Record<string, jest.Mock>;
+  let blocksMock: Record<string, Record<string, jest.Mock>>;
+  let databasesMock: Record<string, jest.Mock>;
 
   beforeEach(() => {
     // Reset mocks
@@ -37,8 +35,6 @@ describe('NotionTool', () => {
       query: jest.fn(),
     };
 
-    // Create main client mock
-    clientMock = mock<Client>();
     // Assign sub-mocks
     // We use Object.defineProperty or just assignment if types allow
     // Since we are mocking the class instance, we can just return an object with these properties
@@ -81,19 +77,23 @@ describe('NotionTool', () => {
 
       const result = await tool.createPost({ post: postData });
 
-      expect(pagesMock.create).toHaveBeenCalledWith(expect.objectContaining({
-        parent: { database_id: 'test-db-id' },
-        properties: expect.objectContaining({
-          Name: { title: [{ text: { content: 'Test Post' } }] },
-          Type: { select: { name: 'feature-list' } },
+      expect(pagesMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          parent: { database_id: 'test-db-id' },
+          properties: expect.objectContaining({
+            Name: { title: [{ text: { content: 'Test Post' } }] },
+            Type: { select: { name: 'feature-list' } },
+          }),
         }),
-      }));
+      );
 
-      expect(result).toEqual(expect.objectContaining({
-        id: 'new-page-id',
-        title: 'Test Post',
-        notionPageId: 'new-page-id',
-      }));
+      expect(result).toEqual(
+        expect.objectContaining({
+          id: 'new-page-id',
+          title: 'Test Post',
+          notionPageId: 'new-page-id',
+        }),
+      );
     });
   });
 
@@ -129,15 +129,19 @@ describe('NotionTool', () => {
 
       const result = await tool.addComment({ postId: 'page-id', comment: commentData });
 
-      expect(commentsMock.create).toHaveBeenCalledWith(expect.objectContaining({
-        parent: { page_id: 'page-id' },
-        rich_text: [{ text: { content: '[review] critic: Good job' } }],
-      }));
+      expect(commentsMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          parent: { page_id: 'page-id' },
+          rich_text: [{ text: { content: '[review] critic: Good job' } }],
+        }),
+      );
 
-      expect(result).toEqual(expect.objectContaining({
-        id: 'comment-id',
-        content: 'Good job',
-      }));
+      expect(result).toEqual(
+        expect.objectContaining({
+          id: 'comment-id',
+          content: 'Good job',
+        }),
+      );
     });
   });
 
@@ -205,22 +209,24 @@ describe('NotionTool', () => {
       };
 
       databasesMock.query.mockResolvedValue(mockQueryResponse);
-      
+
       // Mock getPost to return a dummy post
       jest.spyOn(tool, 'getPost').mockResolvedValue({
         id: 'p1',
         title: 'Post 1',
-      } as any);
+      } as unknown as import('../../types/board.js').BoardPost);
 
       const result = await tool.listPosts({ status: 'published', limit: 5 });
 
-      expect(databasesMock.query).toHaveBeenCalledWith(expect.objectContaining({
-        database_id: 'test-db-id',
-        page_size: 5,
-        filter: {
-          and: [{ property: 'Status', status: { equals: 'published' } }],
-        },
-      }));
+      expect(databasesMock.query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          database_id: 'test-db-id',
+          page_size: 5,
+          filter: {
+            and: [{ property: 'Status', status: { equals: 'published' } }],
+          },
+        }),
+      );
 
       expect(result).toHaveLength(2);
     });
@@ -233,18 +239,22 @@ describe('NotionTool', () => {
       };
 
       databasesMock.query.mockResolvedValue(mockQueryResponse);
-      jest.spyOn(tool, 'getPost').mockResolvedValue({ id: 'p1' } as any);
+      jest
+        .spyOn(tool, 'getPost')
+        .mockResolvedValue({ id: 'p1' } as unknown as import('../../types/board.js').BoardPost);
 
       await tool.getPendingReviews({ reviewerRole: 'ux-advisor' });
 
-      expect(databasesMock.query).toHaveBeenCalledWith(expect.objectContaining({
-        filter: {
-          and: [
-            { property: 'Status', status: { equals: 'in-review' } },
-            { property: 'Reviewers', multi_select: { contains: 'ux-advisor' } },
-          ],
-        },
-      }));
+      expect(databasesMock.query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          filter: {
+            and: [
+              { property: 'Status', status: { equals: 'in-review' } },
+              { property: 'Reviewers', multi_select: { contains: 'ux-advisor' } },
+            ],
+          },
+        }),
+      );
     });
   });
 });

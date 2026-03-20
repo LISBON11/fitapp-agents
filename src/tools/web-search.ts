@@ -84,7 +84,7 @@ export class WebSearchTool {
             // В DDG API Text часто содержит и то и другое.
             // Для простоты используем Text как snippet, а title извлекаем из Result (HTML) или берем начало Text.
             // Но Result содержит HTML <a href="...">Title</a>
-            
+
             let title = topic.Text;
             if (topic.Result) {
               const $ = cheerio.load(topic.Result);
@@ -101,7 +101,7 @@ export class WebSearchTool {
       }
 
       const limitedResults = results.slice(0, limit);
-      
+
       // Кэшируем на 6 часов
       await cache.set({ key: cacheKey, value: limitedResults, ttlHours: 6 });
 
@@ -144,7 +144,7 @@ export class WebSearchTool {
       $('script, style, nav, footer, iframe, noscript').remove();
 
       const title = $('title').text().trim();
-      
+
       // Извлекаем основной текст
       // Можно использовать $('body').text(), но это может быть грязно.
       // Попробуем взять текст из body, предварительно удалив лишнее.
@@ -190,18 +190,15 @@ export class WebSearchTool {
     subreddits?: string[];
     limit?: number;
   }): Promise<SearchResult[]> {
-    const {
-      query,
-      subreddits = ['fitness', 'GYM', 'bodybuilding', 'loseit'],
-      limit,
-    } = params;
+    const { query, subreddits = ['fitness', 'GYM', 'bodybuilding', 'loseit'], limit } = params;
 
-    const siteFilter = subreddits.length > 0
-      ? `site:reddit.com (${subreddits.map(s => `r/${s}`).join(' OR ')})`
-      : 'site:reddit.com';
+    const siteFilter =
+      subreddits.length > 0
+        ? `site:reddit.com (${subreddits.map((s) => `r/${s}`).join(' OR ')})`
+        : 'site:reddit.com';
 
     const fullQuery = `${query} ${siteFilter}`;
-    
+
     return this.search({ query: fullQuery, limit });
   }
 }

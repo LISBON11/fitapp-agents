@@ -1,19 +1,5 @@
 import { Client } from '@notionhq/client';
-import {
-  PageObjectResponse,
-  PartialPageObjectResponse,
-  BlockObjectResponse,
-  PartialBlockObjectResponse,
-  CommentObjectResponse,
-  PartialCommentObjectResponse,
-} from '@notionhq/client/build/src/api-endpoints';
-import {
-  BoardPost,
-  PostStatus,
-  PostType,
-  Comment,
-  CommentType,
-} from '../types/board.js';
+import { BoardPost, PostStatus, PostType, Comment, CommentType } from '../types/board.js';
 import { AgentRole } from '../types/agents.js';
 import { createLogger } from '../utils/logger.js';
 
@@ -261,8 +247,17 @@ export class NotionTool {
         .filter((c): c is Comment => c !== null);
 
       // Map properties
-      const props = page.properties as any;
-      
+      const props = page.properties as Record<
+        string,
+        {
+          type?: string;
+          select?: { name: string };
+          multi_select?: Array<{ name: string }>;
+          title?: Array<{ plain_text: string }>;
+          status?: { name: string };
+        }
+      >;
+
       const post: BoardPost = {
         id: page.id,
         notionPageId: page.id,
@@ -270,7 +265,7 @@ export class NotionTool {
         author: props.Author?.select?.name as AgentRole,
         title: props.Name?.title?.[0]?.plain_text || '',
         status: props.Status?.status?.name as PostStatus,
-        reviewers: props.Reviewers?.multi_select?.map((r: any) => r.name as AgentRole) || [],
+        reviewers: props.Reviewers?.multi_select?.map((r) => r.name as AgentRole) || [],
         content,
         comments,
         createdAt: new Date(page.created_time),
@@ -299,7 +294,7 @@ export class NotionTool {
     this.logger.info({ status, type, limit }, 'Listing posts');
 
     try {
-      const filter: any = {
+      const filter: Record<string, unknown[]> = {
         and: [],
       };
 
@@ -321,7 +316,7 @@ export class NotionTool {
         });
       }
 
-      const queryParams: any = {
+      const queryParams: Record<string, unknown> = {
         database_id: this.databaseId,
         page_size: limit,
       };
@@ -330,12 +325,16 @@ export class NotionTool {
         queryParams.filter = filter;
       }
 
-      const response = await (this.client.databases as any).query(queryParams);
+      const response = await (
+        this.client.databases as unknown as {
+          query: (params: unknown) => Promise<{ results: Array<{ id: string }> }>;
+        }
+      ).query(queryParams);
 
       const posts = await Promise.all(
-        response.results.map(async (page: any) => {
+        response.results.map(async (page: { id: string }) => {
           return this.getPost({ postId: page.id });
-        })
+        }),
       );
 
       return posts.filter((p: BoardPost | null): p is BoardPost => p !== null);
@@ -356,7 +355,11 @@ export class NotionTool {
     this.logger.info({ reviewerRole }, 'Getting pending reviews');
 
     try {
-      const response = await (this.client.databases as any).query({
+      const response = await (
+        this.client.databases as unknown as {
+          query: (params: unknown) => Promise<{ results: Array<{ id: string }> }>;
+        }
+      ).query({
         database_id: this.databaseId,
         filter: {
           and: [
@@ -377,7 +380,7 @@ export class NotionTool {
       });
 
       const posts = await Promise.all(
-        response.results.map((page: any) => this.getPost({ postId: page.id }))
+        response.results.map((page: { id: string }) => this.getPost({ postId: page.id })),
       );
 
       return posts.filter((p: BoardPost | null): p is BoardPost => p !== null);

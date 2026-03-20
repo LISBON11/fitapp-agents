@@ -77,7 +77,7 @@ export abstract class BaseAgent {
     reviewers: AgentRole[];
   }): Promise<BoardPost> {
     this.logger.info({ title: params.title, type: params.type }, 'Publishing to board');
-    
+
     try {
       const post = await this.notionTool.createPost({
         post: {
@@ -89,7 +89,7 @@ export abstract class BaseAgent {
           reviewers: params.reviewers,
         },
       });
-      
+
       return post;
     } catch (error) {
       this.logger.error({ error }, 'Failed to publish to board');

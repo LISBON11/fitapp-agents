@@ -57,11 +57,16 @@ describe('UXAdvisor', () => {
 
     const result = await uxAdvisor.run({ task: 'Create UX briefs' });
 
-    expect(mockNotionTool.listPosts).toHaveBeenCalledWith({ type: 'feature-list', status: 'approved' });
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: uxAdvisor,
-      task: expect.stringContaining('Create UX briefs'),
-    }));
+    expect(mockNotionTool.listPosts).toHaveBeenCalledWith({
+      type: 'feature-list',
+      status: 'approved',
+    });
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: uxAdvisor,
+        task: expect.stringContaining('Create UX briefs'),
+      }),
+    );
     expect(mockNotionTool.createPost).toHaveBeenCalledWith({
       post: expect.objectContaining({
         type: 'ux-brief',

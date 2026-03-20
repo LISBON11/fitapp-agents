@@ -11,7 +11,7 @@ import { TaskWriter } from '../agents/task-writer.js';
 
 const logger = createLogger({ name: 'main' });
 
-async function main() {
+async function main(): Promise<void> {
   logger.info('Starting fitapp-agents system...');
 
   // 1. Validate environment variables
@@ -60,7 +60,7 @@ async function main() {
   logger.info('System started successfully');
 
   // 5. Handle graceful shutdown
-  const shutdown = () => {
+  const shutdown = (): void => {
     logger.info('Received shutdown signal');
     scheduler.stop();
     process.exit(0);

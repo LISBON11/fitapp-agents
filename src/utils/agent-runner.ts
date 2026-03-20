@@ -41,10 +41,7 @@ export class AgentRunner {
           if (!executor) {
             throw new Error(`Tool executor not found for: ${toolCall.name}`);
           }
-          this.logger.debug(
-            { tool: toolCall.name, args: toolCall.arguments },
-            'Executing tool',
-          );
+          this.logger.debug({ tool: toolCall.name, args: toolCall.arguments }, 'Executing tool');
 
           try {
             const result = await executor(toolCall.arguments);

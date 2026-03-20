@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
 
 export class UXAdvisor extends BaseAgent {
@@ -30,11 +30,14 @@ export class UXAdvisor extends BaseAgent {
     });
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting UX Advisor run');
 
     // 1. Get approved feature lists
-    const featureLists = await this.notionTool.listPosts({ type: 'feature-list', status: 'approved' });
+    const featureLists = await this.notionTool.listPosts({
+      type: 'feature-list',
+      status: 'approved',
+    });
     this.logger.info({ count: featureLists.length }, 'Found approved feature lists');
 
     if (featureLists.length === 0) {
@@ -43,13 +46,15 @@ export class UXAdvisor extends BaseAgent {
 
     // Check existing UX briefs to avoid duplicates
     const existingBriefs = await this.notionTool.listPosts({ type: 'ux-brief' });
-    
+
     let processedCount = 0;
     const runner = new AgentRunner();
 
     for (const list of featureLists) {
       // Skip if already processed
-      const alreadyProcessed = existingBriefs.some(brief => brief.content.includes(`Based on feature list: ${list.title}`));
+      const alreadyProcessed = existingBriefs.some((brief) =>
+        brief.content.includes(`Based on feature list: ${list.title}`),
+      );
       if (alreadyProcessed) {
         this.logger.info({ listId: list.id }, 'Skipping already processed feature list');
         continue;

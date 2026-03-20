@@ -75,18 +75,14 @@ export async function get<T>(params: { key: string }): Promise<T | null> {
  * @param params.value - Значение для сохранения
  * @param params.ttlHours - Время жизни в часах (по умолчанию из env или 24)
  */
-export async function set<T>(params: {
-  key: string;
-  value: T;
-  ttlHours?: number;
-}): Promise<void> {
+export async function set<T>(params: { key: string; value: T; ttlHours?: number }): Promise<void> {
   const { key, value, ttlHours = DEFAULT_TTL_HOURS } = params;
-  
+
   await ensureCacheDir();
-  
+
   const filePath = getCacheFilePath(key);
   const expiresAt = Date.now() + ttlHours * 60 * 60 * 1000;
-  
+
   const entry: CacheEntry<T> = {
     value,
     expiresAt,

@@ -46,9 +46,7 @@ export class LinearTool {
     this.teamId = process.env.LINEAR_TEAM_ID || '';
 
     if (!apiKey || !this.teamId) {
-      this.logger.warn(
-        'LINEAR_API_KEY or LINEAR_TEAM_ID not set. Linear operations will fail.',
-      );
+      this.logger.warn('LINEAR_API_KEY or LINEAR_TEAM_ID not set. Linear operations will fail.');
     }
 
     this.client = new LinearClient({ apiKey });

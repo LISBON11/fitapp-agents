@@ -58,10 +58,12 @@ describe('ProductAnalyst', () => {
     const result = await productAnalyst.run({ task: 'Analyze research' });
 
     expect(mockNotionTool.listPosts).toHaveBeenCalledWith({ type: 'research', status: 'approved' });
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: productAnalyst,
-      task: expect.stringContaining('Analyze this research'),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: productAnalyst,
+        task: expect.stringContaining('Analyze this research'),
+      }),
+    );
     expect(mockNotionTool.createPost).toHaveBeenCalledWith({
       post: expect.objectContaining({
         type: 'feature-list',

@@ -12,9 +12,9 @@ describe('LLMClient', () => {
   beforeEach(() => {
     mockOpenAI = mock<OpenAI>();
     mockCompletions = mock<OpenAI.Chat.Completions>();
-    
+
     // Setup mock chain
-    // @ts-ignore
+    // @ts-expect-error - mock chain
     mockOpenAI.chat = { completions: mockCompletions };
     (OpenAI as unknown as jest.Mock).mockReturnValue(mockOpenAI);
 
@@ -37,10 +37,10 @@ describe('LLMClient', () => {
       ],
     };
 
-    mockCompletions.create.mockResolvedValue(mockResponse as any);
+    mockCompletions.create.mockResolvedValue(mockResponse as unknown as OpenAI.Chat.ChatCompletion);
 
     const result = await client.chat({ messages: [] });
-    
+
     expect(result).toBe('Hello world');
     expect(mockCompletions.create).toHaveBeenCalledTimes(1);
   });
@@ -61,17 +61,17 @@ describe('LLMClient', () => {
     mockCompletions.create
       .mockRejectedValueOnce(error)
       .mockRejectedValueOnce(error)
-      .mockResolvedValue(mockResponse as any);
+      .mockResolvedValue(mockResponse as unknown as OpenAI.Chat.ChatCompletion);
 
     const result = await client.chat({ messages: [] });
-    
+
     expect(result).toBe('Success after retry');
     expect(mockCompletions.create).toHaveBeenCalledTimes(3);
   });
 
   it('should fail after max retries', async () => {
     const error = new Error('Persistent API Error');
-    
+
     mockCompletions.create.mockRejectedValue(error);
 
     await expect(client.chat({ messages: [] })).rejects.toThrow('Persistent API Error');
@@ -115,8 +115,8 @@ describe('LLMClient', () => {
     };
 
     mockCompletions.create
-      .mockResolvedValueOnce(firstResponse as any)
-      .mockResolvedValueOnce(secondResponse as any);
+      .mockResolvedValueOnce(firstResponse as unknown as OpenAI.Chat.ChatCompletion)
+      .mockResolvedValueOnce(secondResponse as unknown as OpenAI.Chat.ChatCompletion);
 
     const toolExecutor = jest.fn().mockResolvedValue('tool result');
 

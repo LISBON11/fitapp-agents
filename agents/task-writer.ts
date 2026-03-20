@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { LinearTool } from '../src/tools/linear.js';
 import { TelegramTool } from '../src/tools/telegram.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
@@ -36,7 +36,7 @@ export class TaskWriter extends BaseAgent {
     this.telegramTool = new TelegramTool();
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting Task Writer run');
 
     // 1. Get approved backlogs
@@ -53,13 +53,16 @@ export class TaskWriter extends BaseAgent {
     for (const backlog of backlogs) {
       // Check if already processed by looking for a specific comment
       const comments = backlog.comments || [];
-      const alreadyProcessed = comments.some(c => c.content.includes('Tasks created in Linear'));
+      const alreadyProcessed = comments.some((c) => c.content.includes('Tasks created in Linear'));
       if (alreadyProcessed) {
         this.logger.info({ backlogId: backlog.id }, 'Skipping already processed backlog');
         continue;
       }
 
-      this.logger.info({ backlogId: backlog.id, title: backlog.title }, 'Creating tasks for backlog');
+      this.logger.info(
+        { backlogId: backlog.id, title: backlog.title },
+        'Creating tasks for backlog',
+      );
 
       // 2. Run LLM to generate task
       const result = await runner.run({
@@ -69,7 +72,10 @@ export class TaskWriter extends BaseAgent {
       });
 
       if (!result.success || !result.output) {
-        this.logger.error({ backlogId: backlog.id, error: result.error }, 'Failed to generate task');
+        this.logger.error(
+          { backlogId: backlog.id, error: result.error },
+          'Failed to generate task',
+        );
         continue;
       }
 
@@ -86,7 +92,10 @@ export class TaskWriter extends BaseAgent {
             },
           });
 
-          this.logger.info({ issueId: issue.id, issueTitle: issue.title }, 'Created issue in Linear');
+          this.logger.info(
+            { issueId: issue.id, issueTitle: issue.title },
+            'Created issue in Linear',
+          );
 
           // Mark as processed
           await this.notionTool.addComment({
@@ -123,9 +132,18 @@ export class TaskWriter extends BaseAgent {
     };
   }
 
-  private parseTask(output: string): { title: string; description: string; acceptanceCriteria: string; links: string; priority: string; labels: string[] } | null {
+  private parseTask(output: string): {
+    title: string;
+    description: string;
+    acceptanceCriteria: string;
+    links: string;
+    priority: string;
+    labels: string[];
+  } | null {
     const titleMatch = output.match(/\*\*Название\*\*:\s*(.+)/);
-    const descriptionMatch = output.match(/\*\*Описание\*\*:\s*([\s\S]*?)(?=\*\*Acceptance Criteria\*\*)/);
+    const descriptionMatch = output.match(
+      /\*\*Описание\*\*:\s*([\s\S]*?)(?=\*\*Acceptance Criteria\*\*)/,
+    );
     const acMatch = output.match(/\*\*Acceptance Criteria\*\*:\s*([\s\S]*?)(?=\*\*Ссылки\*\*)/);
     const linksMatch = output.match(/\*\*Ссылки\*\*:\s*([\s\S]*?)(?=\*\*Приоритет\*\*)/);
     const priorityMatch = output.match(/\*\*Приоритет\*\*:\s*(.+)/);
@@ -139,7 +157,7 @@ export class TaskWriter extends BaseAgent {
       acceptanceCriteria: acMatch ? acMatch[1].trim() : '',
       links: linksMatch ? linksMatch[1].trim() : '',
       priority: priorityMatch ? priorityMatch[1].trim() : 'medium',
-      labels: labelsMatch ? labelsMatch[1].split(',').map(l => l.trim()) : [],
+      labels: labelsMatch ? labelsMatch[1].split(',').map((l) => l.trim()) : [],
     };
   }
 

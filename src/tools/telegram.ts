@@ -63,8 +63,7 @@ export class TelegramTool {
         chat_id: this.chatId,
         text: text,
         parse_mode: 'MarkdownV2',
-        reply_markup:
-          inlineKeyboard.length > 0 ? { inline_keyboard: inlineKeyboard } : undefined,
+        reply_markup: inlineKeyboard.length > 0 ? { inline_keyboard: inlineKeyboard } : undefined,
       });
       this.logger.info(
         { title: notification.title, type: notification.type },

@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { TelegramTool } from '../src/tools/telegram.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
 import { PostStatus } from '../src/types/board.js';
@@ -36,7 +36,7 @@ export class Critic extends BaseAgent {
     this.telegramTool = new TelegramTool();
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting Critic run');
 
     // 1. Get pending reviews
@@ -89,7 +89,7 @@ export class Critic extends BaseAgent {
 
       if (newStatus) {
         await this.notionTool.updatePostStatus({ postId: post.id, status: newStatus });
-        
+
         if (newStatus === 'approved') {
           await this.telegramTool.sendNotification({
             notification: {

@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
 
 export class Prioritizer extends BaseAgent {
@@ -26,7 +26,7 @@ export class Prioritizer extends BaseAgent {
     });
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting Prioritizer run');
 
     // 1. Get approved feature lists and UX briefs
@@ -35,7 +35,10 @@ export class Prioritizer extends BaseAgent {
       this.notionTool.listPosts({ type: 'ux-brief', status: 'approved' }),
     ]);
 
-    this.logger.info({ featureLists: featureLists.length, uxBriefs: uxBriefs.length }, 'Found approved posts');
+    this.logger.info(
+      { featureLists: featureLists.length, uxBriefs: uxBriefs.length },
+      'Found approved posts',
+    );
 
     if (featureLists.length === 0) {
       return { success: true, output: 'No approved feature lists found.' };
@@ -43,20 +46,22 @@ export class Prioritizer extends BaseAgent {
 
     // Check existing backlogs to avoid duplicates
     const existingBacklogs = await this.notionTool.listPosts({ type: 'backlog' });
-    
+
     let processedCount = 0;
     const runner = new AgentRunner();
 
     for (const list of featureLists) {
       // Skip if already processed
-      const alreadyProcessed = existingBacklogs.some(backlog => backlog.content.includes(`Based on feature list: ${list.title}`));
+      const alreadyProcessed = existingBacklogs.some((backlog) =>
+        backlog.content.includes(`Based on feature list: ${list.title}`),
+      );
       if (alreadyProcessed) {
         this.logger.info({ listId: list.id }, 'Skipping already processed feature list');
         continue;
       }
 
       // Find corresponding UX brief
-      const brief = uxBriefs.find(b => b.title === `UX Brief: ${list.title}`);
+      const brief = uxBriefs.find((b) => b.title === `UX Brief: ${list.title}`);
       const briefContent = brief ? `\n\nUX Brief:\n${brief.content}` : '';
 
       this.logger.info({ listId: list.id, title: list.title }, 'Prioritizing features');
@@ -69,7 +74,10 @@ export class Prioritizer extends BaseAgent {
       });
 
       if (!result.success || !result.output) {
-        this.logger.error({ listId: list.id, error: result.error }, 'Failed to prioritize features');
+        this.logger.error(
+          { listId: list.id, error: result.error },
+          'Failed to prioritize features',
+        );
         continue;
       }
 

@@ -71,12 +71,17 @@ describe('Prioritizer', () => {
 
     const result = await prioritizer.run({ task: 'Prioritize backlog' });
 
-    expect(mockNotionTool.listPosts).toHaveBeenCalledWith({ type: 'feature-list', status: 'approved' });
+    expect(mockNotionTool.listPosts).toHaveBeenCalledWith({
+      type: 'feature-list',
+      status: 'approved',
+    });
     expect(mockNotionTool.listPosts).toHaveBeenCalledWith({ type: 'ux-brief', status: 'approved' });
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: prioritizer,
-      task: expect.stringContaining('Prioritize features from this list'),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: prioritizer,
+        task: expect.stringContaining('Prioritize features from this list'),
+      }),
+    );
     expect(mockNotionTool.createPost).toHaveBeenCalledWith({
       post: expect.objectContaining({
         type: 'backlog',

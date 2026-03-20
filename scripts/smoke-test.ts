@@ -7,7 +7,7 @@ import { createLogger } from '../src/utils/logger';
 
 const logger = createLogger({ name: 'smoke-test' });
 
-async function runSmokeTest() {
+async function runSmokeTest(): Promise<void> {
   logger.info('Starting smoke test...');
 
   const results: Record<string, boolean> = {

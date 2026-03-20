@@ -94,7 +94,7 @@ describe('ResearchPipeline', () => {
     expect(telegramTool.sendNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         notification: expect.objectContaining({ type: 'info' }),
-      })
+      }),
     );
   });
 
@@ -106,13 +106,13 @@ describe('ResearchPipeline', () => {
     expect(telegramTool.sendNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         notification: expect.objectContaining({ type: 'error' }),
-      })
+      }),
     );
   });
 
   it('should wait for approval', async () => {
     jest.useFakeTimers();
-    
+
     // Mock first call returns empty, second returns post
     const mockPost = {
       id: '1',
@@ -126,26 +126,24 @@ describe('ResearchPipeline', () => {
       createdAt: new Date(),
       updatedAt: new Date(),
     } as BoardPost;
-    
-    notionTool.listPosts
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([mockPost]);
+
+    notionTool.listPosts.mockResolvedValueOnce([]).mockResolvedValueOnce([mockPost]);
 
     const promise = pipeline.waitForApproval({ postType: 'research', timeoutMinutes: 10 });
-    
+
     // Allow initial async operations to complete
     await Promise.resolve();
-    
+
     // Fast-forward time
     jest.advanceTimersByTime(5 * 60 * 1000);
-    
+
     // Allow subsequent async operations to complete
     await Promise.resolve();
-    
+
     const result = await promise;
     expect(result).toBe(mockPost);
     expect(notionTool.listPosts).toHaveBeenCalledTimes(2);
-    
+
     jest.useRealTimers();
   });
 });

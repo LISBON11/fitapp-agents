@@ -53,7 +53,9 @@ export class ResearchPipeline {
 
       // 2. Product Analyst
       this.logger.info('Step 2: Product Analyst');
-      await this.productAnalyst.run({ task: 'Проанализируй одобренное исследование, предложи фичи' });
+      await this.productAnalyst.run({
+        task: 'Проанализируй одобренное исследование, предложи фичи',
+      });
       await this.waitForApproval({ postType: 'feature-list' });
 
       // 3. UX Advisor
@@ -95,7 +97,10 @@ export class ResearchPipeline {
   /**
    * Ждёт появления одобренной публикации нужного типа.
    */
-  async waitForApproval(params: { postType: PostType; timeoutMinutes?: number }): Promise<BoardPost> {
+  async waitForApproval(params: {
+    postType: PostType;
+    timeoutMinutes?: number;
+  }): Promise<BoardPost> {
     const { postType, timeoutMinutes = 60 } = params;
     const startTime = Date.now();
     const timeoutMs = timeoutMinutes * 60 * 1000;
@@ -103,7 +108,11 @@ export class ResearchPipeline {
     this.logger.info(`Waiting for approval of ${postType}...`);
 
     while (Date.now() - startTime < timeoutMs) {
-      const posts = await this.notionTool.listPosts({ type: postType, status: 'approved', limit: 1 });
+      const posts = await this.notionTool.listPosts({
+        type: postType,
+        status: 'approved',
+        limit: 1,
+      });
       if (posts.length > 0) {
         const post = posts[0];
         this.logger.info(`Found approved post: ${post.title}`);

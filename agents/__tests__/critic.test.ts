@@ -62,10 +62,12 @@ describe('Critic', () => {
     const result = await critic.run({ task: 'Review pending posts' });
 
     expect(mockNotionTool.getPendingReviews).toHaveBeenCalledWith({ reviewerRole: 'critic' });
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: critic,
-      task: expect.stringContaining('Review this post'),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: critic,
+        task: expect.stringContaining('Review this post'),
+      }),
+    );
     expect(mockNotionTool.addComment).toHaveBeenCalledWith({
       postId: 'post-1',
       comment: {

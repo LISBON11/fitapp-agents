@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
 
 export class ProductAnalyst extends BaseAgent {
@@ -28,7 +28,7 @@ export class ProductAnalyst extends BaseAgent {
     });
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting Product Analyst run');
 
     // 1. Get approved research
@@ -41,13 +41,15 @@ export class ProductAnalyst extends BaseAgent {
 
     // Check existing feature lists to avoid duplicates
     const existingFeatureLists = await this.notionTool.listPosts({ type: 'feature-list' });
-    
+
     let processedCount = 0;
     const runner = new AgentRunner();
 
     for (const research of researchPosts) {
       // Skip if already processed (simple check by title reference)
-      const alreadyProcessed = existingFeatureLists.some(list => list.content.includes(`Based on research: ${research.title}`));
+      const alreadyProcessed = existingFeatureLists.some((list) =>
+        list.content.includes(`Based on research: ${research.title}`),
+      );
       if (alreadyProcessed) {
         this.logger.info({ researchId: research.id }, 'Skipping already processed research');
         continue;
@@ -63,7 +65,10 @@ export class ProductAnalyst extends BaseAgent {
       });
 
       if (!result.success || !result.output) {
-        this.logger.error({ researchId: research.id, error: result.error }, 'Failed to analyze research');
+        this.logger.error(
+          { researchId: research.id, error: result.error },
+          'Failed to analyze research',
+        );
         continue;
       }
 

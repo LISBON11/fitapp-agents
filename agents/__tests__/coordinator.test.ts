@@ -30,13 +30,15 @@ describe('Coordinator', () => {
     (TelegramTool as jest.Mock).mockReturnValue(mockTelegramTool);
     (AgentRunner as jest.Mock).mockReturnValue(mockAgentRunner);
     (LLMClient as jest.Mock).mockReturnValue(mockLLMClient);
-    (fs.readFile as jest.Mock).mockResolvedValue(JSON.stringify({
-      role: 'coordinator',
-      lastRunAt: null,
-      tasksCompleted: 0,
-      currentTaskId: null,
-      pendingTasks: [],
-    }));
+    (fs.readFile as jest.Mock).mockResolvedValue(
+      JSON.stringify({
+        role: 'coordinator',
+        lastRunAt: null,
+        tasksCompleted: 0,
+        currentTaskId: null,
+        pendingTasks: [],
+      }),
+    );
     (fs.writeFile as jest.Mock).mockResolvedValue(undefined);
     (fs.mkdir as jest.Mock).mockResolvedValue(undefined);
 
@@ -78,14 +80,16 @@ describe('Coordinator', () => {
     const result = await coordinator.run({ task: 'Coordinate tasks' });
 
     expect(mockNotionTool.listPosts).toHaveBeenCalled();
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: coordinator,
-      task: expect.stringContaining('Analyze the board state'),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: coordinator,
+        task: expect.stringContaining('Analyze the board state'),
+      }),
+    );
     expect(fs.writeFile).toHaveBeenCalledWith(
       expect.stringContaining('coordinator.json'),
       expect.stringContaining('Analyze research and propose features'),
-      'utf-8'
+      'utf-8',
     );
     expect(result.output).toContain('Generated 1 tasks');
   });
@@ -106,7 +110,7 @@ describe('Coordinator', () => {
     expect(fs.writeFile).toHaveBeenCalledWith(
       expect.stringContaining('coordinator.json'),
       expect.stringContaining('Research competitors'),
-      'utf-8'
+      'utf-8',
     );
   });
 
@@ -131,12 +135,12 @@ describe('Coordinator', () => {
     expect(fs.writeFile).toHaveBeenCalledWith(
       expect.stringContaining('coordinator.json'),
       expect.stringContaining('Task 1'),
-      'utf-8'
+      'utf-8',
     );
     expect(fs.writeFile).toHaveBeenCalledWith(
       expect.stringContaining('coordinator.json'),
       expect.stringContaining('Task 2'),
-      'utf-8'
+      'utf-8',
     );
   });
 });

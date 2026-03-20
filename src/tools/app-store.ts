@@ -218,9 +218,7 @@ export class AppStoreTool {
       if (reviews.length === 0) break;
     }
 
-    const negativeReviews = allReviews
-      .filter((r) => r.rating <= 2)
-      .slice(0, limit);
+    const negativeReviews = allReviews.filter((r) => r.rating <= 2).slice(0, limit);
 
     return negativeReviews;
   }
@@ -247,9 +245,7 @@ export class AppStoreTool {
       if (reviews.length === 0) break;
     }
 
-    const positiveReviews = allReviews
-      .filter((r) => r.rating >= 4)
-      .slice(0, limit);
+    const positiveReviews = allReviews.filter((r) => r.rating >= 4).slice(0, limit);
 
     return positiveReviews;
   }

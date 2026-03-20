@@ -1,5 +1,5 @@
 import { BaseAgent } from './base-agent.js';
-import { AgentRunResult, AgentRole } from '../src/types/agents.js';
+import { AgentRunResult } from '../src/types/agents.js';
 import { AppStoreTool } from '../src/tools/app-store.js';
 import { WebSearchTool } from '../src/tools/web-search.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';

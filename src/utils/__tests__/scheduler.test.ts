@@ -13,12 +13,12 @@ describe('Scheduler', () => {
 
   beforeEach(() => {
     agents = {
-      'coordinator': mock<BaseAgent>(),
+      coordinator: mock<BaseAgent>(),
       'market-scout': mock<BaseAgent>(),
       'product-analyst': mock<BaseAgent>(),
       'ux-advisor': mock<BaseAgent>(),
-      'prioritizer': mock<BaseAgent>(),
-      'critic': mock<BaseAgent>(),
+      prioritizer: mock<BaseAgent>(),
+      critic: mock<BaseAgent>(),
       'task-writer': mock<BaseAgent>(),
     };
 
@@ -62,8 +62,10 @@ describe('Scheduler', () => {
   it('should handle missing agent in runAgentNow', async () => {
     // Create a scheduler with missing agent
     const partialAgents = { ...agents };
-    delete (partialAgents as any)['market-scout'];
-    const partialScheduler = new Scheduler({ agents: partialAgents as unknown as Record<AgentRole, BaseAgent> });
+    delete (partialAgents as Partial<Record<AgentRole, BaseAgent>>)['market-scout'];
+    const partialScheduler = new Scheduler({
+      agents: partialAgents as unknown as Record<AgentRole, BaseAgent>,
+    });
 
     const result = await partialScheduler.runAgentNow({ agentRole: 'market-scout', task: 'Test' });
 

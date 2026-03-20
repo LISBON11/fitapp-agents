@@ -48,12 +48,14 @@ describe('MarketScout', () => {
 
     const result = await marketScout.run({ task, context });
 
-    expect(mockAgentRunner.run).toHaveBeenCalledWith(expect.objectContaining({
-      agent: marketScout,
-      task,
-      context,
-      toolExecutors: expect.any(Object),
-    }));
+    expect(mockAgentRunner.run).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agent: marketScout,
+        task,
+        context,
+        toolExecutors: expect.any(Object),
+      }),
+    );
     expect(result).toEqual(expectedResult);
   });
 
@@ -82,8 +84,16 @@ describe('MarketScout', () => {
 
     await marketScout.run({ task });
 
-    expect(mockAppStoreTool.getTopPositiveReviews).toHaveBeenCalledWith({ appId: '123', country: 'us', limit: 5 });
-    expect(mockAppStoreTool.getTopNegativeReviews).toHaveBeenCalledWith({ appId: '123', country: 'us', limit: 5 });
+    expect(mockAppStoreTool.getTopPositiveReviews).toHaveBeenCalledWith({
+      appId: '123',
+      country: 'us',
+      limit: 5,
+    });
+    expect(mockAppStoreTool.getTopNegativeReviews).toHaveBeenCalledWith({
+      appId: '123',
+      country: 'us',
+      limit: 5,
+    });
   });
 
   it('should execute search_web tool correctly', async () => {

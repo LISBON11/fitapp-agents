@@ -20,15 +20,15 @@
 3. Назовите базу данных **"Доска агентов"**.
 4. Настройте следующие свойства (Properties):
 
-| Имя свойства | Тип (Type) | Опции (для Select/Multi-select) |
-| :--- | :--- | :--- |
-| **Title** | Title | — |
-| **Type** | Select | `research`, `feature-list`, `ux-brief`, `backlog`, `task` |
-| **Status** | Select | `published`, `in-review`, `approved`, `rejected`, `needs-revision` |
-| **Author** | Select | `coordinator`, `market-scout`, `product-analyst`, `ux-advisor`, `prioritizer`, `critic`, `task-writer` |
+| Имя свойства  | Тип (Type)   | Опции (для Select/Multi-select)                                                                        |
+| :------------ | :----------- | :----------------------------------------------------------------------------------------------------- |
+| **Title**     | Title        | —                                                                                                      |
+| **Type**      | Select       | `research`, `feature-list`, `ux-brief`, `backlog`, `task`                                              |
+| **Status**    | Select       | `published`, `in-review`, `approved`, `rejected`, `needs-revision`                                     |
+| **Author**    | Select       | `coordinator`, `market-scout`, `product-analyst`, `ux-advisor`, `prioritizer`, `critic`, `task-writer` |
 | **Reviewers** | Multi-select | `coordinator`, `market-scout`, `product-analyst`, `ux-advisor`, `prioritizer`, `critic`, `task-writer` |
-| **CreatedAt** | Date | — |
-| **UpdatedAt** | Date | — |
+| **CreatedAt** | Date         | —                                                                                                      |
+| **UpdatedAt** | Date         | —                                                                                                      |
 
 ### Получение NOTION_DATABASE_ID
 
@@ -60,9 +60,9 @@
 1. Откройте Linear и перейдите в нужную команду.
 2. Нажмите `Cmd+K` (или `Ctrl+K`) и введите `Copy team ID`.
 3. Если такой команды нет, можно узнать ID через API или посмотрев URL при открытии настроек команды (обычно это UUID).
-   *Альтернативный способ:* Создайте любую задачу в команде, откройте её, нажмите `Cmd+.` (Show developer console) и найдите `teamId` в данных задачи.
-   *Простой способ:* Используйте GraphQL Explorer Linear или просто скопируйте идентификатор из URL, если он там есть (но чаще там slug).
-   *Самый надежный способ:* Выполнить запрос к API Linear:
+   _Альтернативный способ:_ Создайте любую задачу в команде, откройте её, нажмите `Cmd+.` (Show developer console) и найдите `teamId` в данных задачи.
+   _Простой способ:_ Используйте GraphQL Explorer Linear или просто скопируйте идентификатор из URL, если он там есть (но чаще там slug).
+   _Самый надежный способ:_ Выполнить запрос к API Linear:
    ```graphql
    query {
      teams {

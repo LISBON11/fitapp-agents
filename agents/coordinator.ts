@@ -2,7 +2,6 @@ import { BaseAgent } from './base-agent.js';
 import { AgentRunResult, AgentRole, AgentState } from '../src/types/agents.js';
 import { TelegramTool } from '../src/tools/telegram.js';
 import { AgentRunner } from '../src/utils/agent-runner.js';
-import { BoardPost } from '../src/types/board.js';
 
 interface CoordinatorState extends AgentState {
   pendingTasks: Array<{
@@ -45,7 +44,7 @@ export class Coordinator extends BaseAgent {
     this.telegramTool = new TelegramTool();
   }
 
-  async run(params: { task: string; context?: string }): Promise<AgentRunResult> {
+  async run(_params: { task: string; context?: string }): Promise<AgentRunResult> {
     this.logger.info('Starting Coordinator run');
 
     // 1. Load state
@@ -56,7 +55,9 @@ export class Coordinator extends BaseAgent {
 
     // 2. Get all posts
     const posts = await this.notionTool.listPosts({ limit: 50 });
-    const postsSummary = posts.map(p => `- [${p.type}] ${p.title} (${p.status}) by ${p.author}`).join('\n');
+    const postsSummary = posts
+      .map((p) => `- [${p.type}] ${p.title} (${p.status}) by ${p.author}`)
+      .join('\n');
 
     this.logger.info({ postCount: posts.length }, 'Analyzed board state');
 
@@ -85,9 +86,9 @@ export class Coordinator extends BaseAgent {
     await this.saveState({ state: newState });
 
     // 6. Notify developer if needed
-    const approvedPosts = posts.filter(p => p.status === 'approved');
+    const approvedPosts = posts.filter((p) => p.status === 'approved');
     if (approvedPosts.length > 0) {
-      // Check if we haven't notified about these yet? 
+      // Check if we haven't notified about these yet?
       // For simplicity, we just log or notify about new tasks.
       // The roadmap says "Notify developer if their decision is needed (posts with 'approved' status)"
       // But 'approved' usually means approved by Critic.
@@ -102,10 +103,20 @@ export class Coordinator extends BaseAgent {
     };
   }
 
-  private parseTasks(output: string): Array<{ agent: AgentRole; task: string; priority: 'high' | 'medium' | 'low'; createdAt: string }> {
-    const tasks: Array<{ agent: AgentRole; task: string; priority: 'high' | 'medium' | 'low'; createdAt: string }> = [];
+  private parseTasks(output: string): Array<{
+    agent: AgentRole;
+    task: string;
+    priority: 'high' | 'medium' | 'low';
+    createdAt: string;
+  }> {
+    const tasks: Array<{
+      agent: AgentRole;
+      task: string;
+      priority: 'high' | 'medium' | 'low';
+      createdAt: string;
+    }> = [];
     const lines = output.split('\n');
-    
+
     let currentAgent: AgentRole | null = null;
     let currentTask: string | null = null;
     let currentPriority: 'high' | 'medium' | 'low' = 'medium';
@@ -113,11 +124,26 @@ export class Coordinator extends BaseAgent {
     for (const line of lines) {
       if (line.startsWith('АГЕНТ:')) {
         if (currentAgent && currentTask) {
-          tasks.push({ agent: currentAgent, task: currentTask, priority: currentPriority, createdAt: new Date().toISOString() });
+          tasks.push({
+            agent: currentAgent,
+            task: currentTask,
+            priority: currentPriority,
+            createdAt: new Date().toISOString(),
+          });
         }
         const role = line.replace('АГЕНТ:', '').trim().toLowerCase();
         // Validate role
-        if (['coordinator', 'market-scout', 'product-analyst', 'ux-advisor', 'prioritizer', 'critic', 'task-writer'].includes(role)) {
+        if (
+          [
+            'coordinator',
+            'market-scout',
+            'product-analyst',
+            'ux-advisor',
+            'prioritizer',
+            'critic',
+            'task-writer',
+          ].includes(role)
+        ) {
           currentAgent = role as AgentRole;
         } else {
           currentAgent = null;
@@ -135,7 +161,12 @@ export class Coordinator extends BaseAgent {
     }
 
     if (currentAgent && currentTask) {
-      tasks.push({ agent: currentAgent, task: currentTask, priority: currentPriority, createdAt: new Date().toISOString() });
+      tasks.push({
+        agent: currentAgent,
+        task: currentTask,
+        priority: currentPriority,
+        createdAt: new Date().toISOString(),
+      });
     }
 
     return tasks;
